@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 اختبار حل مشكلة CORS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #f39c12;
+        }
+        .alert h2 {
+            color: #856404;
+            margin-top: 0;
+        }
+        .steps {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2196f3;
+        }
+        .steps h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        .steps ol {
+            padding-right: 20px;
+        }
+        .steps li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .url-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+        }
+        input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        button.danger {
+            background: #dc3545;
+        }
+        button.danger:hover {
+            background: #c82333;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .test-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-card h3 {
+            margin-top: 0;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .status {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        .status-pending { background: #ffc107; }
+        .cors-info {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #dc3545;
+        }
+        .cors-info h3 {
+            color: #721c24;
+            margin-top: 0;
+        }
+        .summary {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .summary h2 {
+            margin-bottom: 15px;
+            color: white;
+        }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #e83e8c;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 حل مشكلة CORS نهائياً</h1>
+        
+        <div class="cors-info">
+            <h3>❌ المشكلة المكتشفة:</h3>
+            <p><strong>CORS Policy Error:</strong> المتصفح يمنع الطلبات من <code>http://127.0.0.1:5500</code> إلى Google Apps Script</p>
+            <p><strong>السبب:</strong> Google Apps Script لا يرسل CORS Headers المطلوبة</p>
+        </div>
+
+        <div class="alert">
+            <h2>⚠️ تحذير مهم:</h2>
+            <p>المشكلة ليست في كود JavaScript أو معامل <code>e</code> - المشكلة في سياسة CORS!</p>
+            <p>يجب تحديث كود Google Apps Script لإضافة CORS Headers.</p>
+        </div>
+
+        <div class="steps">
+            <h3>🔧 خطوات الحل (5 دقائق):</h3>
+            <ol>
+                <li><strong>افتح Google Apps Script</strong> الخاص بك</li>
+                <li><strong>احذف الكود الموجود تماماً</strong></li>
+                <li><strong>انسخ كامل محتوى</strong> ملف <code>CORS-FIXED-SCRIPT.js</code></li>
+                <li><strong>الصق الكود الجديد</strong> في Google Apps Script</li>
+                <li><strong>احفظ المشروع</strong> (Ctrl+S)</li>
+                <li><strong>انشر مرة أخرى</strong>: Deploy → New deployment</li>
+                <li><strong>انسخ الرابط الجديد</strong> وضعه هنا للاختبار</li>
+            </ol>
+        </div>
+
+        <div class="url-section">
+            <h3>🔗 رابط Google Apps Script المحدث:</h3>
+            <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/YOUR_UPDATED_SCRIPT_ID/exec">
+            <button onclick="saveUrl()">حفظ الرابط</button>
+            <div id="urlStatus" class="result info" style="display: none;"></div>
+        </div>
+
+        <div class="test-grid">
+            <div class="test-card">
+                <h3>1. اختبار CORS <span id="status1" class="status status-pending"></span></h3>
+                <p>اختبار إذا كان CORS يعمل الآن</p>
+                <button onclick="testCORS()">اختبار CORS</button>
+                <div id="result1" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-card">
+                <h3>2. اختبار POST <span id="status2" class="status status-pending"></span></h3>
+                <p>اختبار POST request بدون CORS errors</p>
+                <button onclick="testPOST()">اختبار POST</button>
+                <div id="result2" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-card">
+                <h3>3. إضافة منتج <span id="status3" class="status status-pending"></span></h3>
+                <p>اختبار إضافة منتج حقيقي</p>
+                <button onclick="testAddProduct()">إضافة منتج</button>
+                <div id="result3" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-card">
+                <h3>4. إضافة مجموعة <span id="status4" class="status status-pending"></span></h3>
+                <p>اختبار إضافة مجموعة حقيقية</p>
+                <button onclick="testAddCategory()">إضافة مجموعة</button>
+                <div id="result4" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-card">
+                <h3>5. إضافة محل <span id="status5" class="status status-pending"></span></h3>
+                <p>اختبار إضافة محل حقيقي</p>
+                <button onclick="testAddStore()">إضافة محل</button>
+                <div id="result5" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-card">
+                <h3>6. إضافة منطقة توصيل <span id="status6" class="status status-pending"></span></h3>
+                <p>اختبار إضافة منطقة توصيل حقيقية</p>
+                <button onclick="testAddDeliveryArea()">إضافة منطقة</button>
+                <div id="result6" class="result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <button onclick="runAllTests()" style="font-size: 18px; padding: 15px 30px; background: #007bff;">🚀 تشغيل جميع الاختبارات</button>
+            <button onclick="resetTests()" class="danger">🔄 إعادة تعيين</button>
+        </div>
+
+        <div class="summary">
+            <h2>📊 نتائج اختبار CORS</h2>
+            <div id="summaryContent">
+                <p>قم بتشغيل الاختبارات لرؤية النتائج</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let apiUrl = '';
+        let testResults = {};
+
+        // تحميل الرابط المحفوظ
+        window.onload = function() {
+            const saved = localStorage.getItem('corsFixApiUrl');
+            if (saved) {
+                document.getElementById('apiUrl').value = saved;
+                apiUrl = saved;
+                showUrlStatus('تم تحميل الرابط المحفوظ', 'info');
+            }
+        };
+
+        function saveUrl() {
+            const input = document.getElementById('apiUrl');
+            apiUrl = input.value.trim();
+            
+            if (!apiUrl) {
+                showUrlStatus('يرجى إدخال رابط صحيح', 'error');
+                return;
+            }
+            
+            localStorage.setItem('corsFixApiUrl', apiUrl);
+            showUrlStatus('✅ تم حفظ الرابط بنجاح', 'success');
+        }
+
+        function showUrlStatus(message, type) {
+            const div = document.getElementById('urlStatus');
+            div.textContent = message;
+            div.className = `result ${type}`;
+            div.style.display = 'block';
+        }
+
+        function updateStatus(testNum, status) {
+            document.getElementById(`status${testNum}`).className = `status status-${status}`;
+        }
+
+        function showResult(testNum, result, isSuccess, corsFixed = false) {
+            const div = document.getElementById(`result${testNum}`);
+            
+            let displayResult = result;
+            if (corsFixed) {
+                displayResult = {
+                    ...result,
+                    corsStatus: "✅ CORS Fixed!",
+                    note: "CORS headers are now working properly"
+                };
+            }
+            
+            div.textContent = JSON.stringify(displayResult, null, 2);
+            div.className = `result ${isSuccess ? 'success' : 'error'}`;
+            div.style.display = 'block';
+            
+            updateStatus(testNum, isSuccess ? 'success' : 'error');
+            testResults[testNum] = { success: isSuccess, corsFixed: corsFixed };
+            updateSummary();
+        }
+
+        async function makeRequest(method, action, data = null) {
+            if (!apiUrl) {
+                throw new Error('يرجى إدخال رابط Google Apps Script أولاً');
+            }
+
+            const options = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+
+            let url = apiUrl;
+            
+            if (method === 'GET') {
+                if (action) url += `?action=${action}`;
+            } else if (method === 'POST') {
+                options.body = JSON.stringify({ action, ...data });
+            }
+
+            console.log(`Making ${method} request to:`, url);
+            console.log('Request options:', options);
+
+            const response = await fetch(url, options);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return await response.json();
+        }
+
+        async function testCORS() {
+            try {
+                updateStatus(1, 'pending');
+                console.log('Testing CORS...');
+                
+                const result = await makeRequest('GET');
+                console.log('CORS test result:', result);
+                
+                const corsFixed = result.cors === "enabled" || result.message;
+                showResult(1, result, true, corsFixed);
+                
+            } catch (error) {
+                console.error('CORS test failed:', error);
+                
+                if (error.message.includes('CORS') || error.message.includes('Failed to fetch')) {
+                    showResult(1, { 
+                        error: "CORS Error Still Exists", 
+                        message: error.message,
+                        solution: "Make sure you updated Google Apps Script with CORS-FIXED-SCRIPT.js"
+                    }, false);
+                } else {
+                    showResult(1, { error: error.message }, false);
+                }
+            }
+        }
+
+        async function testPOST() {
+            try {
+                updateStatus(2, 'pending');
+                const result = await makeRequest('POST', 'testPost');
+                const corsFixed = result.cors === "enabled" || result.success;
+                showResult(2, result, result.success === true, corsFixed);
+            } catch (error) {
+                showResult(2, { error: error.message }, false);
+            }
+        }
+
+        async function testAddProduct() {
+            try {
+                updateStatus(3, 'pending');
+                const result = await makeRequest('POST', 'addProduct', {
+                    name: `منتج CORS Test ${Date.now()}`,
+                    price: 25.50,
+                    discount: 10,
+                    category: 'اختبار CORS',
+                    desc: 'منتج لاختبار حل مشكلة CORS'
+                });
+                showResult(3, result, result.success === true, true);
+            } catch (error) {
+                showResult(3, { error: error.message }, false);
+            }
+        }
+
+        async function testAddCategory() {
+            try {
+                updateStatus(4, 'pending');
+                const result = await makeRequest('POST', 'addCategory', {
+                    name: `مجموعة CORS Test ${Date.now()}`,
+                    slug: `cors-test-${Date.now()}`,
+                    desc: 'مجموعة لاختبار حل مشكلة CORS'
+                });
+                showResult(4, result, result.success === true, true);
+            } catch (error) {
+                showResult(4, { error: error.message }, false);
+            }
+        }
+
+        async function testAddStore() {
+            try {
+                updateStatus(5, 'pending');
+                const result = await makeRequest('POST', 'addStore', {
+                    name: `محل CORS Test ${Date.now()}`,
+                    phone: '01234567890',
+                    address: 'عنوان اختبار CORS'
+                });
+                showResult(5, result, result.success === true, true);
+            } catch (error) {
+                showResult(5, { error: error.message }, false);
+            }
+        }
+
+        async function testAddDeliveryArea() {
+            try {
+                updateStatus(6, 'pending');
+                const result = await makeRequest('POST', 'addDeliveryArea', {
+                    name: `منطقة CORS Test ${Date.now()}`,
+                    fee: 15,
+                    desc: 'منطقة لاختبار حل مشكلة CORS'
+                });
+                showResult(6, result, result.success === true, true);
+            } catch (error) {
+                showResult(6, { error: error.message }, false);
+            }
+        }
+
+        async function runAllTests() {
+            const tests = [testCORS, testPOST, testAddProduct, testAddCategory, testAddStore, testAddDeliveryArea];
+            
+            for (let i = 0; i < tests.length; i++) {
+                await tests[i]();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        }
+
+        function resetTests() {
+            testResults = {};
+            for (let i = 1; i <= 6; i++) {
+                updateStatus(i, 'pending');
+                document.getElementById(`result${i}`).style.display = 'none';
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const total = 6;
+            const completed = Object.keys(testResults).length;
+            const successful = Object.values(testResults).filter(r => r.success).length;
+            const corsFixed = Object.values(testResults).filter(r => r.corsFixed).length;
+            
+            const summaryDiv = document.getElementById('summaryContent');
+            
+            if (completed === 0) {
+                summaryDiv.innerHTML = '<p>قم بتشغيل الاختبارات لرؤية النتائج</p>';
+                return;
+            }
+            
+            summaryDiv.innerHTML = `
+                <p><strong>اكتمل:</strong> ${completed}/${total} اختبار</p>
+                <p><strong>نجح:</strong> ${successful} اختبار</p>
+                <p><strong>CORS مُصحح:</strong> ${corsFixed} اختبار</p>
+                <p><strong>معدل النجاح:</strong> ${Math.round((successful/completed)*100)}%</p>
+            `;
+            
+            if (completed === total) {
+                if (successful === total && corsFixed > 0) {
+                    summaryDiv.innerHTML += '<p style="color: #28a745; font-weight: bold; font-size: 20px;">🎉 مبروك! تم حل مشكلة CORS نهائياً! جميع الاختبارات نجحت!</p>';
+                } else if (successful >= 4) {
+                    summaryDiv.innerHTML += '<p style="color: #ffc107; font-weight: bold;">⚠️ معظم الاختبارات نجحت، راجع الأخطاء البسيطة</p>';
+                } else {
+                    summaryDiv.innerHTML += '<p style="color: #dc3545; font-weight: bold;">❌ لا تزال مشكلة CORS موجودة، تأكد من تحديث كود Google Apps Script</p>';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الإصلاح النهائي - لوحة التحكم</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .test-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-card h3 {
+            color: #343a40;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        button {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        .status-pending { background: #ffc107; }
+        .config-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .config-section h2 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .summary {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .summary h2 {
+            margin-bottom: 15px;
+            color: white;
+        }
+        .test-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .test-result-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .test-result-item h4 {
+            margin-bottom: 10px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 اختبار الإصلاح النهائي - لوحة التحكم</h1>
+        
+        <div class="config-section">
+            <h2>⚙️ إعداد رابط Google Apps Script</h2>
+            <p>أدخل رابط Google Apps Script الجديد بعد النشر:</p>
+            <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+            <button onclick="saveApiUrl()">حفظ الرابط</button>
+            <div id="urlStatus" class="result info" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔍 اختبارات الاتصال الأساسية</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>1. اختبار GET الأساسي <span id="test1-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testBasicGet()">اختبار GET</button>
+                    <div id="test1-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>2. اختبار POST الأساسي <span id="test2-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testBasicPost()">اختبار POST</button>
+                    <div id="test2-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>3. تشخيص معامل e <span id="test3-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testParameterE()">تشخيص المعامل</button>
+                    <div id="test3-result" class="result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📦 اختبارات إضافة البيانات</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>4. إضافة منتج <span id="test4-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testAddProduct()">إضافة منتج</button>
+                    <div id="test4-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>5. إضافة مجموعة <span id="test5-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testAddCategory()">إضافة مجموعة</button>
+                    <div id="test5-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>6. إضافة محل <span id="test6-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testAddStore()">إضافة محل</button>
+                    <div id="test6-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>7. إضافة منطقة توصيل <span id="test7-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testAddDeliveryArea()">إضافة منطقة</button>
+                    <div id="test7-result" class="result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 اختبارات استرجاع البيانات</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>8. جلب المنتجات <span id="test8-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testGetProducts()">جلب المنتجات</button>
+                    <div id="test8-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>9. جلب المجموعات <span id="test9-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testGetCategories()">جلب المجموعات</button>
+                    <div id="test9-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>10. جلب المحلات <span id="test10-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testGetStores()">جلب المحلات</button>
+                    <div id="test10-result" class="result" style="display: none;"></div>
+                </div>
+                
+                <div class="test-card">
+                    <h3>11. جلب مناطق التوصيل <span id="test11-status" class="status-indicator status-pending"></span></h3>
+                    <button onclick="testGetDeliveryAreas()">جلب المناطق</button>
+                    <div id="test11-result" class="result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🚀 اختبار شامل</h2>
+            <div style="text-align: center;">
+                <button onclick="runAllTests()" style="font-size: 16px; padding: 15px 30px;">تشغيل جميع الاختبارات</button>
+                <button onclick="resetAllTests()" style="background: #dc3545;">إعادة تعيين</button>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h2>📈 ملخص النتائج</h2>
+            <div id="summary-content">
+                <p>قم بتشغيل الاختبارات لرؤية النتائج</p>
+            </div>
+            <div id="test-results" class="test-results" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let apiUrl = '';
+        let testResults = {};
+
+        // Load saved API URL
+        window.onload = function() {
+            const savedUrl = localStorage.getItem('apiUrl');
+            if (savedUrl) {
+                document.getElementById('apiUrl').value = savedUrl;
+                apiUrl = savedUrl;
+                showUrlStatus('تم تحميل الرابط المحفوظ', 'info');
+            }
+        };
+
+        function saveApiUrl() {
+            const urlInput = document.getElementById('apiUrl');
+            apiUrl = urlInput.value.trim();
+            
+            if (!apiUrl) {
+                showUrlStatus('يرجى إدخال رابط صحيح', 'error');
+                return;
+            }
+            
+            localStorage.setItem('apiUrl', apiUrl);
+            showUrlStatus('تم حفظ الرابط بنجاح ✅', 'success');
+        }
+
+        function showUrlStatus(message, type) {
+            const statusDiv = document.getElementById('urlStatus');
+            statusDiv.textContent = message;
+            statusDiv.className = `result ${type}`;
+            statusDiv.style.display = 'block';
+        }
+
+        function updateTestStatus(testId, status) {
+            const statusElement = document.getElementById(`test${testId}-status`);
+            statusElement.className = `status-indicator status-${status}`;
+        }
+
+        function showTestResult(testId, result, isSuccess) {
+            const resultDiv = document.getElementById(`test${testId}-result`);
+            resultDiv.textContent = JSON.stringify(result, null, 2);
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.style.display = 'block';
+            
+            updateTestStatus(testId, isSuccess ? 'success' : 'error');
+            testResults[testId] = { success: isSuccess, result: result };
+            updateSummary();
+        }
+
+        async function makeRequest(method, action, data = null) {
+            if (!apiUrl) {
+                throw new Error('يرجى إدخال رابط Google Apps Script أولاً');
+            }
+
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+
+            let url = apiUrl;
+            
+            if (method === 'GET') {
+                url += `?action=${action}`;
+            } else if (method === 'POST') {
+                options.body = JSON.stringify({ action, ...data });
+            }
+
+            const response = await fetch(url, options);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return await response.json();
+        }
+
+        // Test Functions
+        async function testBasicGet() {
+            try {
+                updateTestStatus(1, 'pending');
+                const result = await makeRequest('GET', 'testAPI');
+                showTestResult(1, result, result.status === 'success');
+            } catch (error) {
+                showTestResult(1, { error: error.message }, false);
+            }
+        }
+
+        async function testBasicPost() {
+            try {
+                updateTestStatus(2, 'pending');
+                const result = await makeRequest('POST', 'testPost');
+                showTestResult(2, result, result.success === true);
+            } catch (error) {
+                showTestResult(2, { error: error.message }, false);
+            }
+        }
+
+        async function testParameterE() {
+            try {
+                updateTestStatus(3, 'pending');
+                const result = await makeRequest('POST', 'debugPost');
+                showTestResult(3, result, result.success === true);
+            } catch (error) {
+                showTestResult(3, { error: error.message }, false);
+            }
+        }
+
+        async function testAddProduct() {
+            try {
+                updateTestStatus(4, 'pending');
+                const productData = {
+                    name: `منتج تجريبي ${Date.now()}`,
+                    price: 25.50,
+                    discount: 10,
+                    category: 'تجريبي',
+                    desc: 'منتج للاختبار',
+                    visible: true
+                };
+                const result = await makeRequest('POST', 'addProduct', productData);
+                showTestResult(4, result, result.success === true);
+            } catch (error) {
+                showTestResult(4, { error: error.message }, false);
+            }
+        }
+
+        async function testAddCategory() {
+            try {
+                updateTestStatus(5, 'pending');
+                const categoryData = {
+                    name: `مجموعة تجريبية ${Date.now()}`,
+                    slug: `test-category-${Date.now()}`,
+                    desc: 'مجموعة للاختبار',
+                    visible: true
+                };
+                const result = await makeRequest('POST', 'addCategory', categoryData);
+                showTestResult(5, result, result.success === true);
+            } catch (error) {
+                showTestResult(5, { error: error.message }, false);
+            }
+        }
+
+        async function testAddStore() {
+            try {
+                updateTestStatus(6, 'pending');
+                const storeData = {
+                    name: `محل تجريبي ${Date.now()}`,
+                    phone: '01234567890',
+                    address: 'عنوان تجريبي، الإسكندرية',
+                    visible: true
+                };
+                const result = await makeRequest('POST', 'addStore', storeData);
+                showTestResult(6, result, result.success === true);
+            } catch (error) {
+                showTestResult(6, { error: error.message }, false);
+            }
+        }
+
+        async function testAddDeliveryArea() {
+            try {
+                updateTestStatus(7, 'pending');
+                const deliveryData = {
+                    name: `منطقة تجريبية ${Date.now()}`,
+                    fee: 15,
+                    desc: 'منطقة توصيل للاختبار',
+                    active: true
+                };
+                const result = await makeRequest('POST', 'addDeliveryArea', deliveryData);
+                showTestResult(7, result, result.success === true);
+            } catch (error) {
+                showTestResult(7, { error: error.message }, false);
+            }
+        }
+
+        async function testGetProducts() {
+            try {
+                updateTestStatus(8, 'pending');
+                const result = await makeRequest('GET', 'getProducts');
+                const isSuccess = Array.isArray(result) || (result && Array.isArray(result.data));
+                showTestResult(8, result, isSuccess);
+            } catch (error) {
+                showTestResult(8, { error: error.message }, false);
+            }
+        }
+
+        async function testGetCategories() {
+            try {
+                updateTestStatus(9, 'pending');
+                const result = await makeRequest('GET', 'getCategories');
+                const isSuccess = Array.isArray(result) || (result && Array.isArray(result.data));
+                showTestResult(9, result, isSuccess);
+            } catch (error) {
+                showTestResult(9, { error: error.message }, false);
+            }
+        }
+
+        async function testGetStores() {
+            try {
+                updateTestStatus(10, 'pending');
+                const result = await makeRequest('GET', 'getStores');
+                const isSuccess = Array.isArray(result) || (result && Array.isArray(result.data));
+                showTestResult(10, result, isSuccess);
+            } catch (error) {
+                showTestResult(10, { error: error.message }, false);
+            }
+        }
+
+        async function testGetDeliveryAreas() {
+            try {
+                updateTestStatus(11, 'pending');
+                const result = await makeRequest('GET', 'getDeliveryAreas');
+                const isSuccess = Array.isArray(result) || (result && Array.isArray(result.data));
+                showTestResult(11, result, isSuccess);
+            } catch (error) {
+                showTestResult(11, { error: error.message }, false);
+            }
+        }
+
+        async function runAllTests() {
+            const tests = [
+                testBasicGet,
+                testBasicPost,
+                testParameterE,
+                testAddProduct,
+                testAddCategory,
+                testAddStore,
+                testAddDeliveryArea,
+                testGetProducts,
+                testGetCategories,
+                testGetStores,
+                testGetDeliveryAreas
+            ];
+
+            for (let i = 0; i < tests.length; i++) {
+                await tests[i]();
+                // Small delay between tests
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+
+        function resetAllTests() {
+            testResults = {};
+            for (let i = 1; i <= 11; i++) {
+                updateTestStatus(i, 'pending');
+                const resultDiv = document.getElementById(`test${i}-result`);
+                resultDiv.style.display = 'none';
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const totalTests = 11;
+            const completedTests = Object.keys(testResults).length;
+            const successfulTests = Object.values(testResults).filter(r => r.success).length;
+            const failedTests = completedTests - successfulTests;
+
+            const summaryContent = document.getElementById('summary-content');
+            const testResultsDiv = document.getElementById('test-results');
+
+            if (completedTests === 0) {
+                summaryContent.innerHTML = '<p>قم بتشغيل الاختبارات لرؤية النتائج</p>';
+                testResultsDiv.style.display = 'none';
+                return;
+            }
+
+            summaryContent.innerHTML = `
+                <p>تم إكمال ${completedTests} من ${totalTests} اختبار</p>
+                <p>معدل النجاح: ${Math.round((successfulTests / completedTests) * 100)}%</p>
+            `;
+
+            testResultsDiv.innerHTML = `
+                <div class="test-result-item">
+                    <h4>✅ نجح</h4>
+                    <p>${successfulTests}</p>
+                </div>
+                <div class="test-result-item">
+                    <h4>❌ فشل</h4>
+                    <p>${failedTests}</p>
+                </div>
+                <div class="test-result-item">
+                    <h4>⏳ متبقي</h4>
+                    <p>${totalTests - completedTests}</p>
+                </div>
+                <div class="test-result-item">
+                    <h4>📊 الإجمالي</h4>
+                    <p>${totalTests}</p>
+                </div>
+            `;
+            testResultsDiv.style.display = 'grid';
+
+            // Show final result message
+            if (completedTests === totalTests) {
+                if (successfulTests === totalTests) {
+                    summaryContent.innerHTML += '<p style="color: #28a745; font-weight: bold; font-size: 1.2em;">🎉 جميع الاختبارات نجحت! النظام يعمل بشكل مثالي</p>';
+                } else if (successfulTests >= totalTests * 0.8) {
+                    summaryContent.innerHTML += '<p style="color: #ffc107; font-weight: bold;">⚠️ معظم الاختبارات نجحت، راجع الأخطاء البسيطة</p>';
+                } else {
+                    summaryContent.innerHTML += '<p style="color: #dc3545; font-weight: bold;">❌ يحتاج النظام إلى إصلاحات إضافية</p>';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
